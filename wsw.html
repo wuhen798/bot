@@ -376,6 +376,35 @@ function buildReport(){
   return out;
 }
 
+/* ---------- 剥离原文中已有的「归档信息」块，避免重复 ---------- */
+function stripArchiveBlock(text){
+  const lines = text.split(/\r?\n/);
+  const out = [];
+  let skipping = false;
+
+  for(const line of lines){
+    const t = line.trim();
+
+    // 命中归档块标题（兼容 emoji / 前缀，如「📮 委托报告归档信息」）
+    if(t.includes('委托报告归档信息')){
+      skipping = true;
+      continue;
+    }
+
+    if(skipping){
+      // 归档块结束标志：下一份报告的开头
+      if(/^深圳MMK万事屋/.test(t) || /^#委托发生地/.test(t)){
+        skipping = false;      // 结束跳过，本行保留
+      }else{
+        continue;              // 仍在归档块内，丢弃
+      }
+    }
+
+    out.push(line);
+  }
+  return out.join('\n');
+}
+
 /* ---------- 解析粘贴的报告，回填表单 ---------- */
 function parseReport(text){
   if(!text || !text.trim()){
@@ -383,7 +412,14 @@ function parseReport(text){
     return false;
   }
 
-  const lines = text.split(/\r?\n/);
+  // ★ 先剥离归档块，再做解析（防止 process / summary 吞入归档，导致生成时重复）
+  const cleaned = stripArchiveBlock(text);
+  if(!cleaned.trim()){
+    showToast('❌ 未识别到有效报告内容', true);
+    return false;
+  }
+
+  const lines = cleaned.split(/\r?\n/);
 
   function findLine(prefix){
     for(const line of lines){
@@ -434,13 +470,10 @@ function parseReport(text){
     process = lines.slice(pIdx + 1, end).join('\n').trim();
   }
 
+  // 归档块已提前剥离，summary 只需取到文件末尾即可
   let summary = '';
   if(sIdx !== -1){
-    let end = lines.length;
-    for(let i = sIdx + 1; i < lines.length; i++){
-      if(lines[i].includes('委托报告归档信息')){ end = i; break; }
-    }
-    summary = lines.slice(sIdx + 1, end).join('\n').trim();
+    summary = lines.slice(sIdx + 1).join('\n').trim();
   }
 
   if(place){

@@ -309,7 +309,6 @@ function validate(){
     }
 
     if(item.isScore){
-      // 允许 X
       if(val.toUpperCase() === 'X') continue;
 
       const num = Number(val);
@@ -369,6 +368,35 @@ function buildReport(){
   return out;
 }
 
+/* ---------- 剥离原文中已有的「归档信息」块，避免重复 ---------- */
+function stripArchiveBlock(text){
+  const lines = text.split(/\r?\n/);
+  const out = [];
+  let skipping = false;
+
+  for(const line of lines){
+    const t = line.trim();
+
+    // 归档块起点：报告审核 / 侦探事务所 / 侦探事务所卷宗（带冒号）
+    if(/^(报告审核|侦探事务所卷宗|侦探事务所)\s*[:：]/.test(t)){
+      skipping = true;
+      continue;
+    }
+
+    if(skipping){
+      // 归档块结束：遇到下一份报告的开头
+      if(/^#案件发生地/.test(t) || /^深圳MMK/.test(t)){
+        skipping = false;
+      }else{
+        continue;
+      }
+    }
+
+    out.push(line);
+  }
+  return out.join('\n');
+}
+
 /* ---------- 解析粘贴的报告，回填表单 ---------- */
 function parseReport(text){
   if(!text || !text.trim()){
@@ -376,7 +404,14 @@ function parseReport(text){
     return false;
   }
 
-  const lines = text.split(/\r?\n/);
+  // ★ 先剥离归档块，再做解析（防止 experience 吞入归档，导致生成时重复）
+  const cleaned = stripArchiveBlock(text);
+  if(!cleaned.trim()){
+    showToast('❌ 未识别到有效报告内容', true);
+    return false;
+  }
+
+  const lines = cleaned.split(/\r?\n/);
   const T = lines.map(l => l.trim());
 
   function findLine(prefix){
@@ -414,7 +449,7 @@ function parseReport(text){
                  || findLine('#店家联系方式：').trim()
                  || findLine('#店家联系方式').trim();
 
-  /* 详细体验：#详细体验 到 #名侦探 / #侦探名 之间 */
+  /* 详细体验：#详细体验 到 #名侦探 / #侦探名 / #店家联系方式 / 归档 之间 */
   let experience = '';
   const eIdx = T.findIndex(t => t.startsWith('#详细体验'));
   if(eIdx !== -1){
@@ -422,7 +457,8 @@ function parseReport(text){
     for(let i = eIdx + 1; i < T.length; i++){
       if(T[i].startsWith('#名侦探') ||
          T[i].startsWith('#侦探名') ||
-         T[i].startsWith('#店家联系方式')){
+         T[i].startsWith('#店家联系方式') ||
+         /^(报告审核|侦探事务所)\s*[:：]/.test(T[i])){   // ★ 兜底：归档行也停止
         end = i; break;
       }
     }
@@ -502,7 +538,6 @@ $('genBtn').addEventListener('click', () => {
   p.classList.remove('placeholder');
   p.textContent = buildReport();
 
-  // 显示「复制并跳转」按钮
   $('copyAndJumpBtn').style.display = 'block';
 
   $('previewField').scrollIntoView({behavior:'smooth', block:'nearest'});
@@ -526,7 +561,7 @@ $('resetBtn').addEventListener('click', () => {
     el.value = '';
   });
   $('targetList').innerHTML = '';
-  contactAutofill.reset();   // 清空后恢复自动跟随
+  contactAutofill.reset();
   const p = $('preview');
   p.classList.add('placeholder');
   p.textContent = '点击「生成报告」后，最终内容会显示在这里。';
