@@ -19,6 +19,7 @@
   h1{font-size:20px; text-align:center; margin:8px 0 4px;}
   .tip{text-align:center; color:var(--sub); font-size:13px; margin-bottom:12px;}
 
+  /* 模板切换 */
   .switch{display:flex; gap:8px; justify-content:center; margin-bottom:18px; flex-wrap:wrap;}
   .switch a{
     padding:7px 18px; border-radius:999px; font-size:13px; text-decoration:none;
@@ -28,6 +29,7 @@
   .switch a:hover{color:var(--text); border-color:var(--accent);}
   .switch a.active{background:var(--accent); color:#fff; border-color:var(--accent);}
 
+  /* 粘贴解析区 */
   .paste-box{
     background:var(--card); border:1px solid var(--line);
     border-radius:12px; padding:16px; margin-bottom:20px;
@@ -69,6 +71,7 @@
   .row{display:flex; gap:12px;}
   .row > div{flex:1;}
 
+  /* 评分行 */
   .score-row{margin:14px 0 0;}
   .score-row label{margin:0 0 6px;}
   .score-inputs{display:flex; gap:10px;}
@@ -90,6 +93,7 @@
   }
   .placeholder{color:var(--sub);}
 
+  /* 复制并跳转机器人按钮 */
   #copyAndJumpBtn{
     display:none; width:100%; margin-top:14px; padding:14px;
     border-radius:10px; border:none;
@@ -117,12 +121,14 @@
   <h1>深圳MMK伟大航线の航线报告</h1>
   <div class="tip">填写信息 → 点击生成 → 复制到 Telegram</div>
 
+  <!-- 模板切换 -->
   <div class="switch">
     <a href="wsw.html">🚢 委托报告</a>
     <a href="hangxian.html" class="active">⛵ 航线报告</a>
     <a href="zhentan.html">🔍 侦探报告</a>
   </div>
 
+  <!-- 粘贴解析区 -->
   <div class="paste-box">
     <label>📥 粘贴已有航线报告，自动填充下方表单</label>
     <textarea id="pasteInput" placeholder="把完整的航线报告粘贴到这里，然后点「解析填充」"></textarea>
@@ -132,6 +138,7 @@
     </div>
   </div>
 
+  <!-- 基本信息 -->
   <fieldset>
     <legend>基本信息</legend>
 
@@ -177,6 +184,7 @@
     </div>
   </fieldset>
 
+  <!-- 航海员特点 -->
   <fieldset>
     <legend>航海员特点</legend>
 
@@ -190,6 +198,7 @@
     <input id="cons" placeholder="例如：没跟我结婚 / 无明显缺点">
   </fieldset>
 
+  <!-- 评分 -->
   <fieldset>
     <legend>评分（填 0-10，或填 X 表示不适用；括号内备注选填）</legend>
 
@@ -234,6 +243,7 @@
     </div>
   </fieldset>
 
+  <!-- 正文 -->
   <fieldset>
     <legend>正文</legend>
 
@@ -249,6 +259,7 @@
     <button id="resetBtn">清空</button>
   </div>
 
+  <!-- 预览 -->
   <fieldset id="previewField">
     <legend>报告预览</legend>
     <div id="preview" class="placeholder">点击「生成报告」后，最终内容会显示在这里。</div>
@@ -258,11 +269,13 @@
 
 <div class="toast" id="toast">已复制到剪贴板 ✓</div>
 
+<!-- 共用数据文件 -->
 <script src="data.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const BOT_URL = 'https://t.me/one_piece_meili_bot';
 
+/* ---------- 航线 → 出海联系 自动填充（配置见 data.js 的 REPORT_CONTACTS） ---------- */
 const contactAutofill = bindContactAutofill('route');
 
 /* ---------- 固定归档信息（按最新真实模板） ---------- */
@@ -284,7 +297,7 @@ function ensureHash(v){
   return v.startsWith('#') ? v : '#' + v;
 }
 
-/* ---------- 标签规范化 ---------- */
+/* ---------- 标签规范化：确保每个标签都以 # 开头 ---------- */
 function normalizeTags(raw){
   if(!raw) return '';
   const s = raw.replace(/#\s+/g, '#');
@@ -295,7 +308,7 @@ function normalizeTags(raw){
     .join(' ');
 }
 
-/* ---------- 初始化航线建议 ---------- */
+/* ---------- 初始化航线建议（来自 data.js 的键） ---------- */
 function initRoutes(){
   const list = $('routeList');
   Object.keys(REPORT_DATA).forEach(p => {
@@ -305,7 +318,7 @@ function initRoutes(){
   });
 }
 
-/* ---------- 航线输入 → 刷新航海员建议 ---------- */
+/* ---------- 航线输入 → 刷新航海员建议（对应被委托人） ---------- */
 $('route').addEventListener('input', () => {
   const route = $('route').value.trim().replace(/^#/, '');
   const sailorList = $('sailorList');
@@ -363,6 +376,7 @@ function validate(){
 
     if(item.isScore){
       if(val.toUpperCase() === 'X') continue;
+
       const num = Number(val);
       if(isNaN(num) || num < 0 || num > 10){
         showToast(`❌ ${item.name} 必须填 0 - 10 或 X`, true);
@@ -380,6 +394,14 @@ function normalizePaste(text){
   return text.split(/\r?\n/)
     .map(l => l.replace(/^[ \t]+/, ''))
     .join('\n');
+}
+
+/* ---------- 正文内容缩进：每个非空行前加 4 个空格（含首行），空行保持为空 ---------- */
+function indentContent(text){
+  return text.split('\n').map(line => {
+    const t = line.replace(/^[ \t]+/, '');
+    return t === '' ? '' : '    ' + t;
+  }).join('\n');
 }
 
 /* ---------- 生成报告（按最新真实模板） ---------- */
@@ -417,9 +439,9 @@ function buildReport(){
   const env     = $('env').value.trim();
 
   let out = '';
-  /* ★ 新模板：航线行「航线： #xxx 航海员：#yyy」，冒号后 1 空格，中间 2 空格 */
+  /* 航线行：冒号后 1 空格，中间 2 空格 */
   out += `航线： ${ensureHash(route)}  航海员：${ensureHash(sailor)}\n`;
-  /* ★ 新模板：基本信息「标题换行值」 */
+  /* 基本信息：标题换行值 */
   out += `船员\n${crew}\n`;
   out += `出海联系\n${contact}\n`;
   out += `出航经费\n${fee}\n`;
@@ -437,9 +459,10 @@ function buildReport(){
   out += `中路：${mid}\n`;
   out += `综合评分：${all}\n`;
   out += `（1-5雷 6-8正常 9-10 幻神）\n`;
-  /* ★ 新模板：航海历程带冒号 + 空行 */
-  out += `航海历程：\n\n${journey}\n\n`;
-  out += `店内环境\n${env}\n\n`;
+  /* 航海历程：带冒号 + 空行；正文 4 空格缩进 */
+  out += `航海历程：\n\n${indentContent(journey)}\n\n`;
+  /* 店内环境：标题换行；正文 4 空格缩进 */
+  out += `店内环境\n${indentContent(env)}\n\n`;
   out += ARCHIVE_HX;
 
   return out;
@@ -696,7 +719,7 @@ function parseReport(text){
   return true;
 }
 
-/* ---------- 复制到剪贴板 ---------- */
+/* ---------- 复制到剪贴板（通用） ---------- */
 async function copyTextToClipboard(text){
   try{
     await navigator.clipboard.writeText(text);
@@ -724,16 +747,20 @@ $('clearPasteBtn').addEventListener('click', () => {
   $('pasteInput').value = '';
 });
 
+/* 生成报告 */
 $('genBtn').addEventListener('click', () => {
   if(!validate()) return;
   const p = $('preview');
   p.classList.remove('placeholder');
   p.textContent = buildReport();
+
   $('copyAndJumpBtn').style.display = 'block';
+
   $('previewField').scrollIntoView({behavior:'smooth', block:'nearest'});
 });
 
-/* 复制 + 跳转机器人 */
+/* 复制并跳转到报告机器人 @one_piece_meili_bot
+   先同步发起复制 + 同步打开机器人（用户手势内），再 await 复制结果 */
 $('copyAndJumpBtn').addEventListener('click', async () => {
   if(!validate()) return;
   const text = buildReport();
@@ -750,6 +777,7 @@ $('copyAndJumpBtn').addEventListener('click', async () => {
   showToast('已复制 ✓ 已打开机器人，请粘贴发送');
 });
 
+/* 清空表单和预览 */
 $('resetBtn').addEventListener('click', () => {
   document.querySelectorAll('input,textarea').forEach(el => {
     if(el.disabled) return;
@@ -763,6 +791,7 @@ $('resetBtn').addEventListener('click', () => {
   $('copyAndJumpBtn').style.display = 'none';
 });
 
+/* ---------- Toast ---------- */
 function showToast(msg, isError = false){
   const t = $('toast');
   t.textContent = msg;
@@ -771,6 +800,7 @@ function showToast(msg, isError = false){
   setTimeout(() => t.classList.remove('show'), 1800);
 }
 
+/* ---------- 启动 ---------- */
 initRoutes();
 </script>
 </body>
