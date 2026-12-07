@@ -19,7 +19,6 @@
   h1{font-size:20px; text-align:center; margin:8px 0 4px;}
   .tip{text-align:center; color:var(--sub); font-size:13px; margin-bottom:12px;}
 
-  /* 模板切换 */
   .switch{display:flex; gap:8px; justify-content:center; margin-bottom:18px; flex-wrap:wrap;}
   .switch a{
     padding:7px 18px; border-radius:999px; font-size:13px; text-decoration:none;
@@ -29,7 +28,6 @@
   .switch a:hover{color:var(--text); border-color:var(--accent);}
   .switch a.active{background:var(--accent); color:#fff; border-color:var(--accent);}
 
-  /* 粘贴解析区 */
   .paste-box{
     background:var(--card); border:1px solid var(--line);
     border-radius:12px; padding:16px; margin-bottom:20px;
@@ -71,7 +69,6 @@
   .row{display:flex; gap:12px;}
   .row > div{flex:1;}
 
-  /* 评分行 */
   .score-row{margin:14px 0 0;}
   .score-row label{margin:0 0 6px;}
   .score-inputs{display:flex; gap:10px;}
@@ -93,7 +90,6 @@
   }
   .placeholder{color:var(--sub);}
 
-  /* 复制并跳转机器人按钮 */
   #copyAndJumpBtn{
     display:none; width:100%; margin-top:14px; padding:14px;
     border-radius:10px; border:none;
@@ -121,14 +117,12 @@
   <h1>深圳MMK伟大航线の航线报告</h1>
   <div class="tip">填写信息 → 点击生成 → 复制到 Telegram</div>
 
-  <!-- 模板切换 -->
   <div class="switch">
     <a href="wsw.html">🚢 委托报告</a>
     <a href="hangxian.html" class="active">⛵ 航线报告</a>
     <a href="zhentan.html">🔍 侦探报告</a>
   </div>
 
-  <!-- 粘贴解析区 -->
   <div class="paste-box">
     <label>📥 粘贴已有航线报告，自动填充下方表单</label>
     <textarea id="pasteInput" placeholder="把完整的航线报告粘贴到这里，然后点「解析填充」"></textarea>
@@ -138,7 +132,6 @@
     </div>
   </div>
 
-  <!-- 基本信息 -->
   <fieldset>
     <legend>基本信息</legend>
 
@@ -164,7 +157,7 @@
     <div class="row">
       <div>
         <label>出航经费 <span class="req">*</span></label>
-        <input id="fee" placeholder="例如：999">
+        <input id="fee" placeholder="例如：599-优惠">
       </div>
       <div>
         <label>出海日期 <span class="req">*</span></label>
@@ -175,30 +168,28 @@
     <div class="row">
       <div>
         <label>适合人群 <span class="req">*</span></label>
-        <input id="crowd" placeholder="i人 / e人">
+        <input id="crowd" placeholder="都可 / i人 / e人">
       </div>
       <div>
         <label>返航次数 <span class="req">*</span></label>
-        <input id="times" placeholder="第一次 / 第二次……第N次">
+        <input id="times" placeholder="第一次 / 第N次">
       </div>
     </div>
   </fieldset>
 
-  <!-- 航海员特点 -->
   <fieldset>
     <legend>航海员特点</legend>
 
     <label>标签（空格、逗号或 / 分隔，自动加 #） <span class="req">*</span></label>
-    <input id="tags" placeholder="御姐 腿玩年 大蟒蛇 颜值高 M 水滴胸">
+    <input id="tags" placeholder="治愈系 颜值高 身材好">
 
     <label>优点 <span class="req">*</span></label>
-    <input id="pros" placeholder="例如：态度好、不催钟、全程主动">
+    <input id="pros" placeholder="例如：治愈系小天使">
 
     <label>缺点 <span class="req">*</span></label>
-    <input id="cons" placeholder="例如：无明显缺点 / 略冷淡">
+    <input id="cons" placeholder="例如：没跟我结婚 / 无明显缺点">
   </fieldset>
 
-  <!-- 评分 -->
   <fieldset>
     <legend>评分（填 0-10，或填 X 表示不适用；括号内备注选填）</legend>
 
@@ -238,12 +229,11 @@
       <label>综合评分 <span class="req">*</span></label>
       <div class="score-inputs">
         <input id="s_all" class="num" inputmode="decimal" placeholder="0-10 或 X">
-        <input class="note" value="（1-5雷 6-8正常 9-10 幻神）" disabled style="opacity:.55;">
+        <input id="n_all" class="note" placeholder="备注（选填，如：她不一样）">
       </div>
     </div>
   </fieldset>
 
-  <!-- 正文 -->
   <fieldset>
     <legend>正文</legend>
 
@@ -251,7 +241,7 @@
     <textarea id="journey" placeholder="自由发挥，尽量详细……"></textarea>
 
     <label>店内环境 <span class="req">*</span></label>
-    <textarea id="env" placeholder="例如：房间干净整洁，有独立卫浴，无异味……"></textarea>
+    <textarea id="env" placeholder="例如：又是不一样的房间……"></textarea>
   </fieldset>
 
   <div class="btns">
@@ -259,38 +249,31 @@
     <button id="resetBtn">清空</button>
   </div>
 
-  <!-- 预览 -->
   <fieldset id="previewField">
     <legend>报告预览</legend>
     <div id="preview" class="placeholder">点击「生成报告」后，最终内容会显示在这里。</div>
-
-    <!-- 生成后出现的复制并跳转按钮 -->
     <button id="copyAndJumpBtn">📋 复制并跳转到报告机器人 @one_piece_meili_bot</button>
   </fieldset>
 </div>
 
 <div class="toast" id="toast">已复制到剪贴板 ✓</div>
 
-<!-- 共用数据文件 -->
 <script src="data.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const BOT_URL = 'https://t.me/one_piece_meili_bot';
 
-/* ---------- 航线 → 出海联系 自动填充（配置见 data.js 的 REPORT_CONTACTS） ---------- */
 const contactAutofill = bindContactAutofill('route');
 
-/* ---------- 固定归档信息 ---------- */
+/* ---------- 固定归档信息（按最新真实模板） ---------- */
 const ARCHIVE_HX = `玩家交流
 https://t.me/SZMMKWDHX
 报告频道（MMK)
 https://t.me/MMKHHRZ
 报告频道（会所沐足）
 https://t.me/GSHSCJRZ
-报告审核员: 
-伪善 @weishan001
-佚名 @XJ9901
-斯泰 @stlmcx007`;
+审核通道:@one_piece_meili_bot
+（需要约钟记录和付款记录）`;
 
 /* ---------- 航线 / 航海员 确保带 # ---------- */
 function ensureHash(v){
@@ -301,8 +284,7 @@ function ensureHash(v){
   return v.startsWith('#') ? v : '#' + v;
 }
 
-/* ---------- 标签规范化：确保每个标签都以 # 开头 ----------
-   ★ 修复：支持 / ／ 作为分隔符（如「爱笑/身材匀称」→「#爱笑 #身材匀称」） */
+/* ---------- 标签规范化 ---------- */
 function normalizeTags(raw){
   if(!raw) return '';
   const s = raw.replace(/#\s+/g, '#');
@@ -313,7 +295,7 @@ function normalizeTags(raw){
     .join(' ');
 }
 
-/* ---------- 初始化航线建议（来自 data.js 的键） ---------- */
+/* ---------- 初始化航线建议 ---------- */
 function initRoutes(){
   const list = $('routeList');
   Object.keys(REPORT_DATA).forEach(p => {
@@ -323,7 +305,7 @@ function initRoutes(){
   });
 }
 
-/* ---------- 航线输入 → 刷新航海员建议（对应被委托人） ---------- */
+/* ---------- 航线输入 → 刷新航海员建议 ---------- */
 $('route').addEventListener('input', () => {
   const route = $('route').value.trim().replace(/^#/, '');
   const sailorList = $('sailorList');
@@ -381,7 +363,6 @@ function validate(){
 
     if(item.isScore){
       if(val.toUpperCase() === 'X') continue;
-
       const num = Number(val);
       if(isNaN(num) || num < 0 || num > 10){
         showToast(`❌ ${item.name} 必须填 0 - 10 或 X`, true);
@@ -401,15 +382,7 @@ function normalizePaste(text){
     .join('\n');
 }
 
-/* ---------- 正文内容缩进：每个非空行前加 4 个空格（含首行），空行保持为空 ---------- */
-function indentContent(text){
-  return text.split('\n').map(line => {
-    const t = line.replace(/^[ \t]+/, '');
-    return t === '' ? '' : '    ' + t;
-  }).join('\n');
-}
-
-/* ---------- 生成报告 ---------- */
+/* ---------- 生成报告（按最新真实模板） ---------- */
 function buildReport(){
   const route   = $('route').value.trim();
   const sailor  = $('sailor').value.trim();
@@ -426,6 +399,7 @@ function buildReport(){
   const pros = $('pros').value.trim();
   const cons = $('cons').value.trim();
 
+  /* 评分备注：空备注时不输出括号，兼容新旧报告 */
   const fmt = (numId, noteId) => {
     const n = $(numId).value.trim();
     if(n.toUpperCase() === 'X') return 'X';
@@ -437,13 +411,15 @@ function buildReport(){
   const att  = fmt('s_att',  'n_att');
   const top  = fmt('s_top',  'n_top');
   const mid  = fmt('s_mid',  'n_mid');
-  const all  = $('s_all').value.trim();
+  const all  = fmt('s_all',  'n_all');
 
   const journey = $('journey').value.trim();
   const env     = $('env').value.trim();
 
   let out = '';
-  out += `航线： ${ensureHash(route)}     航海员：${ensureHash(sailor)}\n`;
+  /* ★ 新模板：航线行「航线： #xxx 航海员：#yyy」，冒号后 1 空格，中间 2 空格 */
+  out += `航线： ${ensureHash(route)}  航海员：${ensureHash(sailor)}\n`;
+  /* ★ 新模板：基本信息「标题换行值」 */
   out += `船员\n${crew}\n`;
   out += `出海联系\n${contact}\n`;
   out += `出航经费\n${fee}\n`;
@@ -461,8 +437,9 @@ function buildReport(){
   out += `中路：${mid}\n`;
   out += `综合评分：${all}\n`;
   out += `（1-5雷 6-8正常 9-10 幻神）\n`;
-  out += `航海历程\n\n${indentContent(journey)}\n\n`;
-  out += `店内环境\n${indentContent(env)}\n\n`;
+  /* ★ 新模板：航海历程带冒号 + 空行 */
+  out += `航海历程：\n\n${journey}\n\n`;
+  out += `店内环境\n${env}\n\n`;
   out += ARCHIVE_HX;
 
   return out;
@@ -476,7 +453,7 @@ function stripArchiveBlock(text){
   for(let i = 0; i < lines.length; i++){
     const t = lines[i].trim();
 
-    /* 起点1：整行「玩家交流」 —— 向后跳过空行找 t.me 链接（加固版） */
+    /* 起点1：整行「玩家交流」 */
     if(/^玩家交流$/.test(t)){
       let k = i + 1;
       while(k < lines.length && lines[k].trim() === '') k++;
@@ -485,7 +462,7 @@ function stripArchiveBlock(text){
       }
     }
 
-    /* 起点2：报告审核员 —— 向前回溯到「玩家交流」或「报告频道」 */
+    /* 起点2：报告审核员（老版） */
     if(/^报告审核员/.test(t)){
       let s = i;
       for(let j = i - 1; j >= 0; j--){
@@ -504,6 +481,18 @@ function stripArchiveBlock(text){
         const p = lines[j].trim();
         if(/^玩家交流$/.test(p)){ s = j; continue; }
         if(p === ''){ continue; }
+        break;
+      }
+      start = s; break;
+    }
+
+    /* 起点4：审核通道（新版） */
+    if(/^审核通道\s*[:：]/.test(t)){
+      let s = i;
+      for(let j = i - 1; j >= 0; j--){
+        const p = lines[j].trim();
+        if(/^玩家交流$/.test(p) || /^报告频道/.test(p)){ s = j; continue; }
+        if(/^https?:\/\/t\.me\//i.test(p) || p === ''){ continue; }
         break;
       }
       start = s; break;
@@ -565,7 +554,7 @@ function parseReport(text){
     return '';
   }
 
-  /* 解析评分：同行优先，下一行兜底；支持 "8（邻家小妹）" 与 "X" */
+  /* 解析评分：支持 "8.9"、"8.9（备注）"、"X" */
   function score(label){
     let raw = inlineAfter(label + '：') || inlineAfter(label + ':');
     if(!raw) raw = after(label);
@@ -576,7 +565,7 @@ function parseReport(text){
     return { num: raw.replace(/[（(].*$/, '').trim(), note:'' };
   }
 
-  const isArchiveLine = t => /^(玩家交流|报告频道|报告审核员)/.test(t);
+  const isArchiveLine = t => /^(玩家交流|报告频道|报告审核员|审核通道)/.test(t);
 
   /* 段落：兼容「标题：内容」同行；遇到归档行/停止标签停止 */
   function section(label, stopLabels = []){
@@ -601,7 +590,7 @@ function parseReport(text){
   }
 
   function stripArchive(s){
-    return s.replace(/(^|\n)\s*(玩家交流|报告频道|报告审核员)[\s\S]*$/, '').trim();
+    return s.replace(/(^|\n)\s*(玩家交流|报告频道|报告审核员|审核通道)[\s\S]*$/, '').trim();
   }
 
   /* 航线 / 航海员：同行优先 */
@@ -626,10 +615,7 @@ function parseReport(text){
   const crowd   = after('适合人群');
   const times   = after('返航次数');
 
-  /* 航海员特点：兼容同行 / 多行
-     ★ 修复：停止条件覆盖所有评分字段 / 正文标题 / 评分说明行，
-       避免把「颜值：7.5」等评分行当成标签吞进来。
-     ★ 用「字段名 + 冒号 / 行尾」做边界，避免把「颜值高」这类标签误判为字段。 */
+  /* 航海员特点：停止条件覆盖所有评分字段 / 正文标题 / 评分说明行 */
   let tags = '';
   const tagIdx = T.findIndex(t => t.startsWith('航海员特点'));
   if(tagIdx !== -1){
@@ -648,7 +634,6 @@ function parseReport(text){
     tags = arr.join(' ');
   }
 
-  /* 优点 / 缺点：同行优先，下一行兜底 */
   const pros = inlineAfter('优点：') || inlineAfter('优点:') || after('优点');
   const cons = inlineAfter('缺点：') || inlineAfter('缺点:') || after('缺点');
 
@@ -674,7 +659,7 @@ function parseReport(text){
   $('contact').value = contact;
   $('fee').value     = fee;
 
-  /* 日期补零：2024/1/5 → 2024-01-05 */
+  /* 日期补零：2026/12/6 → 2026-12-06 */
   if(dateStr){
     const parts = dateStr.split(/[\/.\-]/);
     if(parts.length === 3){
@@ -695,7 +680,7 @@ function parseReport(text){
   $('s_att').value  = scAtt.num;  $('n_att').value  = scAtt.note;
   $('s_top').value  = scTop.num;  $('n_top').value  = scTop.note;
   $('s_mid').value  = scMid.num;  $('n_mid').value  = scMid.note;
-  $('s_all').value  = scAll.num;
+  $('s_all').value  = scAll.num;  $('n_all').value  = scAll.note;
 
   ['s_face','s_att','s_top','s_mid','s_all'].forEach(id => {
     const v = $(id).value.trim();
@@ -711,7 +696,7 @@ function parseReport(text){
   return true;
 }
 
-/* ---------- 复制到剪贴板（通用） ---------- */
+/* ---------- 复制到剪贴板 ---------- */
 async function copyTextToClipboard(text){
   try{
     await navigator.clipboard.writeText(text);
@@ -739,30 +724,32 @@ $('clearPasteBtn').addEventListener('click', () => {
   $('pasteInput').value = '';
 });
 
-/* 生成报告 */
 $('genBtn').addEventListener('click', () => {
   if(!validate()) return;
   const p = $('preview');
   p.classList.remove('placeholder');
   p.textContent = buildReport();
-
   $('copyAndJumpBtn').style.display = 'block';
-
   $('previewField').scrollIntoView({behavior:'smooth', block:'nearest'});
 });
 
-/* 复制并跳转到报告机器人 @one_piece_meili_bot */
+/* 复制 + 跳转机器人 */
 $('copyAndJumpBtn').addEventListener('click', async () => {
   if(!validate()) return;
   const text = buildReport();
 
-  await copyTextToClipboard(text);
-  showToast('已复制 ✓ 正在跳转机器人…');
+  const copyPromise = copyTextToClipboard(text);
 
-  window.open(BOT_URL, '_blank');
+  /* 同步 window.open 避免被浏览器拦截 */
+  const win = window.open(BOT_URL, '_blank');
+  if(!win){
+    try{ location.href = BOT_URL; }catch(e){}
+  }
+
+  await copyPromise;
+  showToast('已复制 ✓ 已打开机器人，请粘贴发送');
 });
 
-/* 清空表单和预览 */
 $('resetBtn').addEventListener('click', () => {
   document.querySelectorAll('input,textarea').forEach(el => {
     if(el.disabled) return;
@@ -776,7 +763,6 @@ $('resetBtn').addEventListener('click', () => {
   $('copyAndJumpBtn').style.display = 'none';
 });
 
-/* ---------- Toast ---------- */
 function showToast(msg, isError = false){
   const t = $('toast');
   t.textContent = msg;
@@ -785,7 +771,6 @@ function showToast(msg, isError = false){
   setTimeout(() => t.classList.remove('show'), 1800);
 }
 
-/* ---------- 启动 ---------- */
 initRoutes();
 </script>
 </body>

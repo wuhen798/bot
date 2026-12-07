@@ -19,6 +19,7 @@
   h1{font-size:20px; text-align:center; margin:8px 0 4px;}
   .tip{text-align:center; color:var(--sub); font-size:13px; margin-bottom:12px;}
 
+  /* 模板切换 */
   .switch{display:flex; gap:8px; justify-content:center; margin-bottom:18px; flex-wrap:wrap;}
   .switch a{
     padding:7px 18px; border-radius:999px; font-size:13px; text-decoration:none;
@@ -28,6 +29,7 @@
   .switch a:hover{color:var(--text); border-color:var(--accent);}
   .switch a.active{background:var(--accent); color:#fff; border-color:var(--accent);}
 
+  /* 粘贴解析区 */
   .paste-box{
     background:var(--card); border:1px solid var(--line);
     border-radius:12px; padding:16px; margin-bottom:20px;
@@ -111,12 +113,14 @@
   <h1>深圳MMK侦探事务所の侦探报告</h1>
   <div class="tip">填写信息 → 点击生成 → 复制到 Telegram</div>
 
+  <!-- 模板切换 -->
   <div class="switch">
     <a href="wsw.html">🚢 委托报告</a>
     <a href="hangxian.html">⛵ 航线报告</a>
     <a href="zhentan.html" class="active">🔍 侦探报告</a>
   </div>
 
+  <!-- 粘贴解析区 -->
   <div class="paste-box">
     <label>📥 粘贴已有侦探报告，自动填充下方表单</label>
     <textarea id="pasteInput" placeholder="把完整的侦探报告粘贴到这里，然后点「解析填充」"></textarea>
@@ -126,6 +130,7 @@
     </div>
   </div>
 
+  <!-- 基本信息 -->
   <fieldset>
     <legend>基本信息</legend>
 
@@ -152,9 +157,10 @@
     <input id="detective" placeholder="自己的昵称">
 
     <label>店家联系方式 <span class="req">*</span></label>
-    <input id="contact" placeholder="例如：@bujidaotoutou">
+    <input id="contact" placeholder="例如：@bujidaotoutou 或 https://t.me/xxx">
   </fieldset>
 
+  <!-- 评分（一行两列，支持填 X 表示不适用） -->
   <fieldset>
     <legend>评分（填 0-10，或填 X 表示不适用；综合评价 1-10）</legend>
 
@@ -189,6 +195,7 @@
     </div>
   </fieldset>
 
+  <!-- 文字描述 -->
   <fieldset>
     <legend>文字描述</legend>
 
@@ -199,6 +206,7 @@
     <textarea id="char" placeholder="例如：温柔健谈，主动不冷场……"></textarea>
   </fieldset>
 
+  <!-- 正文 -->
   <fieldset>
     <legend>详细体验</legend>
 
@@ -211,9 +219,11 @@
     <button id="resetBtn">清空</button>
   </div>
 
+  <!-- 预览 -->
   <fieldset id="previewField">
     <legend>报告预览</legend>
     <div id="preview" class="placeholder">点击「生成报告」后，最终内容会显示在这里。</div>
+
     <button id="copyAndJumpBtn">📋 复制并跳转到报告机器人 @lioyd_bannings_bot</button>
   </fieldset>
 </div>
@@ -226,21 +236,22 @@
 const $ = id => document.getElementById(id);
 const BOT_URL = 'https://t.me/lioyd_bannings_bot';
 
+/* ---------- Telegram 小程序：就绪 ---------- */
 const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 if(tg){
   try{ tg.ready(); tg.expand(); }catch(e){}
 }
 
+/* ---------- 案件发生地 → 店家联系方式 自动填充（配置见 data.js） ---------- */
 const contactAutofill = bindContactAutofill('place');
 
-/* ---------- 固定归档信息 ---------- */
-const ARCHIVE_ZT = `报告审核: @limanman886  @bayesprism 
+/* ---------- 固定归档信息（按最新模板：审核人改为 @lioyd_bannings_bot） ---------- */
+const ARCHIVE_ZT = `报告审核: @lioyd_bannings_bot
 侦探事务所: https://t.me/szmmk_7
 侦探事务所卷宗: https://t.me/sz_mmk_jz`;
 
 /* ---------- 打开机器人链接 ---------- */
 function openBot(url){
-  /* Telegram 小程序内：用官方 API 打开 t.me 链接 */
   if(tg){
     try{
       if(typeof tg.openTelegramLink === 'function'){
@@ -253,7 +264,6 @@ function openBot(url){
       }
     }catch(e){}
   }
-  /* 普通浏览器：同步打开，避免被弹窗拦截 */
   const win = window.open(url, '_blank');
   if(!win){
     try{ location.href = url; }catch(e){}
@@ -261,6 +271,7 @@ function openBot(url){
   return true;
 }
 
+/* ---------- 初始化案件发生地建议（共用 data.js 的键） ---------- */
 function initPlaces(){
   const list = $('placeList');
   Object.keys(REPORT_DATA).forEach(p => {
@@ -270,6 +281,7 @@ function initPlaces(){
   });
 }
 
+/* ---------- 案件发生地输入 → 刷新嫌疑人姓名建议（共用 data.js 的值） ---------- */
 $('place').addEventListener('input', () => {
   const place = $('place').value.trim();
   const targetList = $('targetList');
@@ -283,6 +295,7 @@ $('place').addEventListener('input', () => {
   });
 });
 
+/* ---------- 评分小写 x 自动转大写 X ---------- */
 document.querySelectorAll('input[inputmode="decimal"]').forEach(el => {
   el.addEventListener('blur', () => {
     if(el.value.trim().toUpperCase() === 'X'){
@@ -291,6 +304,7 @@ document.querySelectorAll('input[inputmode="decimal"]').forEach(el => {
   });
 });
 
+/* ---------- 必填校验表 ---------- */
 const REQUIRED = [
   { id:'place',      name:'案件发生地' },
   { id:'target',     name:'嫌疑人姓名' },
@@ -321,6 +335,7 @@ function validate(){
 
     if(item.isScore){
       if(val.toUpperCase() === 'X') continue;
+
       const num = Number(val);
       const min = item.min !== undefined ? item.min : 0;
       if(isNaN(num) || num < min || num > 10){
@@ -334,12 +349,14 @@ function validate(){
   return true;
 }
 
+/* ---------- 解析前：去掉每行前导空白 ---------- */
 function normalizePaste(text){
   return text.split(/\r?\n/)
     .map(l => l.replace(/^[ \t]+/, ''))
     .join('\n');
 }
 
+/* ---------- 正文内容缩进：每个非空行前加 4 个空格（含首行），空行保持为空 ---------- */
 function indentContent(text){
   return text.split('\n').map(line => {
     const t = line.replace(/^[ \t]+/, '');
@@ -347,6 +364,7 @@ function indentContent(text){
   }).join('\n');
 }
 
+/* ---------- 生成报告（按最新模板） ---------- */
 function buildReport(){
   const place      = $('place').value.trim();
   const target     = $('target').value.trim();
@@ -366,8 +384,9 @@ function buildReport(){
   const char       = $('char').value.trim();
   const experience = $('experience').value.trim();
 
+  /* ★ 新模板：评分不再带「分」后缀 */
   const fmtScore = (val) => {
-    return val.toUpperCase() === 'X' ? 'X' : val + '分';
+    return val.toUpperCase() === 'X' ? 'X' : val;
   };
 
   let out = '';
@@ -382,7 +401,8 @@ function buildReport(){
   out += `#上路 ${fmtScore(sTop)}\n`;
   out += `#中路 ${fmtScore(sMid)}\n`;
   out += `#综合评价 ${fmtScore(sAll)}\n`;
-  out += `#详细体验 \n${indentContent(experience)}\n\n`;
+  /* ★ 新模板：#详细体验 后空一行再放正文 */
+  out += `#详细体验\n\n${indentContent(experience)}\n\n`;
   out += `#名侦探🕵️ ${detective}\n`;
   out += `#店家联系方式: ${contact}\n\n`;
   out += ARCHIVE_ZT;
@@ -390,6 +410,7 @@ function buildReport(){
   return out;
 }
 
+/* ---------- 剥离原文中已有的「归档信息」块，避免重复 ---------- */
 function stripArchiveBlock(text){
   const lines = text.split(/\r?\n/);
   const out = [];
@@ -416,6 +437,7 @@ function stripArchiveBlock(text){
   return out.join('\n');
 }
 
+/* ---------- 解析粘贴的报告，回填表单 ---------- */
 function parseReport(text){
   if(!text || !text.trim()){
     showToast('❌ 粘贴内容为空', true);
@@ -448,6 +470,7 @@ function parseReport(text){
 
   const date    = findLine('#日期');
   const fee     = findLine('#消费');
+  /* ★ 兼容：新模板不带「分」，旧模板带「分」都能解析 */
   const sMatch  = findLine('#人照符合度').replace(/分$/, '').trim();
   const sFace   = findLine('#颜值').replace(/分$/, '').trim();
   const sTop    = findLine('#上路').replace(/分$/, '').trim();
@@ -457,6 +480,7 @@ function parseReport(text){
   const body = findLine('#身材');
   const char = findLine('#性格');
 
+  /* 名侦探：兼容 emoji 差异 */
   const detective = findLine('#名侦探🕵️').replace(/^🕵️\s*/, '').trim()
                  || findLine('#名侦探').replace(/^🕵️?\s*/, '').trim()
                  || findLine('#侦探名🕵️').replace(/^🕵️\s*/, '').trim()
@@ -466,6 +490,7 @@ function parseReport(text){
                  || findLine('#店家联系方式：').trim()
                  || findLine('#店家联系方式').trim();
 
+  /* 详细体验：兼容「标题后空行」与「同行 + 多行」 */
   let experience = '';
   const eIdx = T.findIndex(t => t.startsWith('#详细体验'));
   if(eIdx !== -1){
@@ -522,6 +547,7 @@ function parseReport(text){
   return true;
 }
 
+/* ---------- 复制到剪贴板（通用） ---------- */
 async function copyTextToClipboard(text){
   try{
     await navigator.clipboard.writeText(text);
@@ -539,6 +565,8 @@ async function copyTextToClipboard(text){
   }
 }
 
+/* ---------- 按钮事件 ---------- */
+
 $('parseBtn').addEventListener('click', () => {
   parseReport($('pasteInput').value);
 });
@@ -547,6 +575,7 @@ $('clearPasteBtn').addEventListener('click', () => {
   $('pasteInput').value = '';
 });
 
+/* 生成报告 */
 $('genBtn').addEventListener('click', () => {
   if(!validate()) return;
   const p = $('preview');
@@ -558,15 +587,16 @@ $('genBtn').addEventListener('click', () => {
   $('previewField').scrollIntoView({behavior:'smooth', block:'nearest'});
 });
 
-/* ★ 修复：先同步发起复制 + 同步打开机器人（均在用户手势内），再 await 复制结果 */
+/* 复制 + 跳转机器人
+   ★ 修复：同步发起复制 + 同步打开机器人（均在用户手势内），再 await 复制结果 */
 $('copyAndJumpBtn').addEventListener('click', async () => {
   if(!validate()) return;
   const text = buildReport();
 
-  /* 1. 在用户手势内同步发起复制 */
+  /* 1. 用户手势内同步发起复制 */
   const copyPromise = copyTextToClipboard(text);
 
-  /* 2. 在用户手势内同步打开机器人 */
+  /* 2. 用户手势内同步打开机器人（避免被弹窗拦截） */
   openBot(BOT_URL);
 
   /* 3. 等待复制完成并提示 */
@@ -574,6 +604,7 @@ $('copyAndJumpBtn').addEventListener('click', async () => {
   showToast('已复制 ✓ 已打开机器人，请粘贴发送');
 });
 
+/* 清空表单和预览 */
 $('resetBtn').addEventListener('click', () => {
   document.querySelectorAll('input,textarea').forEach(el => {
     if(el.disabled) return;
@@ -587,6 +618,7 @@ $('resetBtn').addEventListener('click', () => {
   $('copyAndJumpBtn').style.display = 'none';
 });
 
+/* ---------- Toast ---------- */
 function showToast(msg, isError = false){
   const t = $('toast');
   t.textContent = msg;
@@ -595,6 +627,7 @@ function showToast(msg, isError = false){
   setTimeout(() => t.classList.remove('show'), 1800);
 }
 
+/* ---------- 启动 ---------- */
 initPlaces();
 </script>
 </body>
