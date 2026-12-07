@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -18,16 +19,6 @@
   .wrap{max-width:760px; margin:0 auto;}
   h1{font-size:20px; text-align:center; margin:8px 0 4px;}
   .tip{text-align:center; color:var(--sub); font-size:13px; margin-bottom:12px;}
-
-  /* 模板切换 */
-  .switch{display:flex; gap:8px; justify-content:center; margin-bottom:18px; flex-wrap:wrap;}
-  .switch a{
-    padding:7px 18px; border-radius:999px; font-size:13px; text-decoration:none;
-    border:1px solid var(--line); color:var(--sub); background:var(--card);
-    transition:.2s;
-  }
-  .switch a:hover{color:var(--text); border-color:var(--accent);}
-  .switch a.active{background:var(--accent); color:#fff; border-color:var(--accent);}
 
   /* 粘贴解析区 */
   .paste-box{
@@ -112,13 +103,6 @@
 <div class="wrap">
   <h1>深圳MMK万事屋の委托报告</h1>
   <div class="tip">填写信息 → 点击生成 → 复制到 Telegram</div>
-
-  <!-- 模板切换 -->
-  <div class="switch">
-    <a href="wsw.html" class="active">🚢 委托报告</a>
-    <a href="hangxian.html">⛵ 航线报告</a>
-    <a href="zhentan.html">🔍 侦探报告</a>
-  </div>
 
   <!-- 粘贴解析区 -->
   <div class="paste-box">
@@ -236,10 +220,25 @@
 <div class="toast" id="toast">已复制到剪贴板 ✓</div>
 
 <!-- 先加载数据文件 -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="data.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const BOT_URL = 'https://t.me/luojin798_bot';
+
+/* ---------- Telegram 小程序：就绪 + 把用户姓名自动填入「#委托人」 ---------- */
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+if(tg){
+  try{ tg.ready(); tg.expand(); }catch(e){}
+  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if(u){
+    const name = [u.first_name, u.last_name].filter(Boolean).join(' ').trim()
+      || (u.username ? '@' + u.username : '');
+    if(name && !$('client').value.trim()){
+      $('client').value = name;
+    }
+  }
+}
 
 /* ---------- 地点 → 联系方式 自动填充（配置见 data.js） ---------- */
 const contactAutofill = bindContactAutofill('place');
@@ -323,6 +322,22 @@ function validate(){
   return true;
 }
 
+/* ---------- 解析前：去掉每行前导空白，并移除标题行 ---------- */
+function normalizePaste(text){
+  return text.split(/\r?\n/)
+    .map(l => l.replace(/^[ \t]+/, ''))
+    .filter(l => l.trim() !== '深圳MMK万事屋の委托报告')
+    .join('\n');
+}
+
+/* ---------- 生成后：每个非空行前加 4 个空格（首行也加），空行保持为空 ---------- */
+function indentReport(text){
+  return text.split('\n').map(line => {
+    const t = line.replace(/^[ \t]+/, '');
+    return t === '' ? '' : '    ' + t;
+  }).join('\n');
+}
+
 /* ---------- 生成报告 ---------- */
 function buildReport(){
   const place   = $('place').value.trim();
@@ -352,7 +367,6 @@ function buildReport(){
   const summary = $('summary').value.trim();
 
   let out = '';
-  out += `深圳MMK万事屋の委托报告\n`;
   out += `#委托发生地 #${place}\n`;
   out += `#被委托人 #${target}\n`;
   out += `#联系方式 ${contact}\n`;
@@ -373,7 +387,7 @@ function buildReport(){
   out += `委托总结：\n${summary}\n\n`;
   out += ARCHIVE;
 
-  return out;
+  return indentReport(out);
 }
 
 /* ---------- 剥离原文中已有的「归档信息」块，避免重复 ---------- */
@@ -411,6 +425,9 @@ function parseReport(text){
     showToast('❌ 粘贴内容为空', true);
     return false;
   }
+
+  // ★ 去前导空白 + 移除标题行
+  text = normalizePaste(text);
 
   // ★ 先剥离归档块，再做解析（防止 process / summary 吞入归档，导致生成时重复）
   const cleaned = stripArchiveBlock(text);
@@ -485,7 +502,8 @@ function parseReport(text){
   }
 
   $('contact').value = contact;
-  $('client').value  = client;
+  // 委托人已在小程序加载时按 Telegram 身份自动回填，拆解不回填/不覆盖；仅空值时兜底
+  if(!$('client').value.trim()) $('client').value = client;
   $('date').value    = date;
   $('fee').value     = fee;
   $('tags').value    = tags;
@@ -555,9 +573,16 @@ $('copyAndJumpBtn').addEventListener('click', async () => {
   const text = buildReport();
 
   await copyTextToClipboard(text);
-  showToast('已复制 ✓ 正在跳转机器人…');
 
-  // 打开机器人（新标签页）
+  // 在 Telegram 小程序内：复制后直接关闭，回到与机器人的对话粘贴
+  if(tg && typeof tg.close === 'function'){
+    showToast('已复制 ✓ 回到对话粘贴即可');
+    setTimeout(() => { try{ tg.close(); }catch(e){} }, 400);
+    return;
+  }
+
+  showToast('已复制 ✓ 正在跳转机器人…');
+  // 普通浏览器：打开机器人（新标签页）
   window.open(BOT_URL, '_blank');
 });
 

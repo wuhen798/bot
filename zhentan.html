@@ -324,6 +324,21 @@ function validate(){
   return true;
 }
 
+/* ---------- 解析前：去掉每行前导空白 ---------- */
+function normalizePaste(text){
+  return text.split(/\r?\n/)
+    .map(l => l.replace(/^[ \t]+/, ''))
+    .join('\n');
+}
+
+/* ---------- 生成后：每个非空行前加 4 个空格（首行也加），空行保持为空 ---------- */
+function indentReport(text){
+  return text.split('\n').map(line => {
+    const t = line.replace(/^[ \t]+/, '');
+    return t === '' ? '' : '    ' + t;
+  }).join('\n');
+}
+
 /* ---------- 生成报告 ---------- */
 function buildReport(){
   const place      = $('place').value.trim();
@@ -365,7 +380,7 @@ function buildReport(){
   out += `#店家联系方式: ${contact}\n\n`;
   out += ARCHIVE_ZT;
 
-  return out;
+  return indentReport(out);
 }
 
 /* ---------- 剥离原文中已有的「归档信息」块，避免重复 ---------- */
@@ -403,6 +418,9 @@ function parseReport(text){
     showToast('❌ 粘贴内容为空', true);
     return false;
   }
+
+  // ★ 去前导空白
+  text = normalizePaste(text);
 
   // ★ 先剥离归档块，再做解析（防止 experience 吞入归档，导致生成时重复）
   const cleaned = stripArchiveBlock(text);
