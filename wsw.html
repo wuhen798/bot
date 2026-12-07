@@ -20,7 +20,6 @@
   h1{font-size:20px; text-align:center; margin:8px 0 4px;}
   .tip{text-align:center; color:var(--sub); font-size:13px; margin-bottom:12px;}
 
-  /* 模板切换 */
   .switch{display:flex; gap:8px; justify-content:center; margin-bottom:18px; flex-wrap:wrap;}
   .switch a{
     padding:7px 18px; border-radius:999px; font-size:13px; text-decoration:none;
@@ -30,7 +29,6 @@
   .switch a:hover{color:var(--text); border-color:var(--accent);}
   .switch a.active{background:var(--accent); color:#fff; border-color:var(--accent);}
 
-  /* 粘贴解析区 */
   .paste-box{
     background:var(--card); border:1px solid var(--line);
     border-radius:12px; padding:16px; margin-bottom:20px;
@@ -113,14 +111,12 @@
   <h1>深圳MMK万事屋の委托报告</h1>
   <div class="tip">填写信息 → 点击生成 → 复制到 Telegram</div>
 
-  <!-- 模板切换 -->
   <div class="switch">
     <a href="wsw.html" class="active">🚢 委托报告</a>
     <a href="hangxian.html">⛵ 航线报告</a>
     <a href="zhentan.html">🔍 侦探报告</a>
   </div>
 
-  <!-- 粘贴解析区 -->
   <div class="paste-box">
     <label>📥 粘贴已有委托报告，自动填充下方表单</label>
     <textarea id="pasteInput" placeholder="把完整的委托报告粘贴到这里，然后点「解析填充」"></textarea>
@@ -130,10 +126,8 @@
     </div>
   </div>
 
-  <!-- 基本信息 -->
   <fieldset>
     <legend>基本信息</legend>
-
     <label>#委托发生地 <span class="req">*</span></label>
     <input id="place" list="placeList" placeholder="请选择或输入委托发生地">
     <datalist id="placeList"></datalist>
@@ -155,10 +149,8 @@
     <input id="fee" placeholder="例如：599-100；填写实际优惠">
   </fieldset>
 
-  <!-- 被委托人特征 -->
   <fieldset>
     <legend>被委托人特征</legend>
-
     <label>标签（空格或逗号分隔，自动加 #） <span class="req">*</span></label>
     <input id="tags" placeholder="大蟒蛇 颜值高 身材好 情绪价值高">
 
@@ -169,7 +161,6 @@
     <textarea id="char" placeholder="例如：温柔健谈，主动不冷场……"></textarea>
   </fieldset>
 
-  <!-- 评分 -->
   <fieldset>
     <legend>评分（填 0 - 10，或填 X 表示不适用）</legend>
 
@@ -207,10 +198,8 @@
     </div>
   </fieldset>
 
-  <!-- 正文 -->
   <fieldset>
     <legend>正文</legend>
-
     <label>委托经过 <span class="req">*</span></label>
     <textarea id="process" placeholder="服务过程 &amp; 服务体验……（不得写超课表内容！）"></textarea>
 
@@ -223,26 +212,21 @@
     <button id="resetBtn">清空</button>
   </div>
 
-  <!-- 预览 -->
   <fieldset id="previewField">
     <legend>报告预览</legend>
     <div id="preview" class="placeholder">点击「生成报告」后，最终内容会显示在这里。</div>
-
-    <!-- 生成后出现的复制并跳转按钮 -->
     <button id="copyAndJumpBtn">📋 复制并跳转到报告机器人 @luojin798_bot</button>
   </fieldset>
 </div>
 
 <div class="toast" id="toast">已复制到剪贴板 ✓</div>
 
-<!-- 先加载数据文件 -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="data.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const BOT_URL = 'https://t.me/luojin798_bot';
 
-/* ---------- Telegram 小程序：就绪 + 把用户姓名自动填入「#委托人」 ---------- */
 const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 if(tg){
   try{ tg.ready(); tg.expand(); }catch(e){}
@@ -256,10 +240,8 @@ if(tg){
   }
 }
 
-/* ---------- 地点 → 联系方式 自动填充（配置见 data.js） ---------- */
 const contactAutofill = bindContactAutofill('place');
 
-/* ---------- 初始化地点建议 ---------- */
 function initPlaces(){
   const list = $('placeList');
   Object.keys(REPORT_DATA).forEach(p => {
@@ -269,7 +251,6 @@ function initPlaces(){
   });
 }
 
-/* ---------- 地点输入 → 刷新被委托人建议 ---------- */
 $('place').addEventListener('input', () => {
   const place = $('place').value.trim();
   const targetList = $('targetList');
@@ -283,7 +264,6 @@ $('place').addEventListener('input', () => {
   });
 });
 
-/* ---------- 评分小写 x 自动转大写 X ---------- */
 document.querySelectorAll('input[inputmode="decimal"]').forEach(el => {
   el.addEventListener('blur', () => {
     if(el.value.trim().toUpperCase() === 'X'){
@@ -292,7 +272,6 @@ document.querySelectorAll('input[inputmode="decimal"]').forEach(el => {
   });
 });
 
-/* ---------- 通用必填校验 ---------- */
 const REQUIRED = [
   { id: 'place',   name: '#委托发生地' },
   { id: 'target',  name: '#被委托人'   },
@@ -338,7 +317,6 @@ function validate(){
   return true;
 }
 
-/* ---------- 解析前：去掉每行前导空白，并移除标题行 ---------- */
 function normalizePaste(text){
   return text.split(/\r?\n/)
     .map(l => l.replace(/^[ \t]+/, ''))
@@ -346,7 +324,6 @@ function normalizePaste(text){
     .join('\n');
 }
 
-/* ---------- 正文内容缩进：每个非空行前加 4 个空格（含首行），空行保持为空 ---------- */
 function indentContent(text){
   return text.split('\n').map(line => {
     const t = line.replace(/^[ \t]+/, '');
@@ -354,7 +331,6 @@ function indentContent(text){
   }).join('\n');
 }
 
-/* ---------- 生成报告 ---------- */
 function buildReport(){
   const place   = $('place').value.trim();
   const target  = $('target').value.trim();
@@ -406,7 +382,6 @@ function buildReport(){
   return out;
 }
 
-/* ---------- 剥离原文中已有的「归档信息」块，避免重复 ---------- */
 function stripArchiveBlock(text){
   const lines = text.split(/\r?\n/);
   const out = [];
@@ -433,7 +408,11 @@ function stripArchiveBlock(text){
   return out.join('\n');
 }
 
-/* ---------- 解析粘贴的报告，回填表单 ---------- */
+/* ============================================================
+   关键修复：字段名边界判断
+   字段名后必须跟「空白 / 冒号 / 行尾」，才算字段行
+   这样 #颜值高、#身材好 这类标签不会被误判为 #颜值 / #身材 字段
+   ============================================================ */
 function parseReport(text){
   if(!text || !text.trim()){
     showToast('❌ 粘贴内容为空', true);
@@ -450,12 +429,15 @@ function parseReport(text){
 
   const lines = cleaned.split(/\r?\n/);
 
+  /* ★ 带字段边界的前缀匹配 */
   function findLine(prefix, excludePrefixes = []){
     for(const line of lines){
       const t = line.trim();
-      if(t.startsWith(prefix) && !excludePrefixes.some(e => t.startsWith(e))){
-        return t.slice(prefix.length).trim();
-      }
+      if(!t.startsWith(prefix)) continue;
+      if(excludePrefixes.some(e => t.startsWith(e))) continue;
+      const next = t.charAt(prefix.length);
+      if(next !== '' && !/[\s:：]/.test(next)) continue;
+      return t.slice(prefix.length).trim();
     }
     return '';
   }
@@ -463,7 +445,6 @@ function parseReport(text){
   let place = findLine('#委托发生地');
   place = place.replace(/^#/, '').trim();
 
-  /* #被委托人 排除 #被委托人特征，防止前缀误匹配 */
   let target = findLine('#被委托人', ['#被委托人特征']);
   target = target.replace(/^#/, '').trim();
 
@@ -472,15 +453,36 @@ function parseReport(text){
   const date    = findLine('#委托日期');
   const fee     = findLine('#委托报酬');
 
-  /* 被委托人特征：兼容同行 / 下一行 / 多行 */
-  const KNOWN_FIELD_PREFIXES = [
+  const sLook = findLine('#人照一致度');
+  const sFace = findLine('#颜值');
+  const sTop  = findLine('#上路评分');
+  const sMid  = findLine('#中路评分');
+  const sEmo  = findLine('#情绪价值评分');
+  const sAll  = findLine('#综合评分');
+
+  const body = findLine('#身材');
+  const char = findLine('#性格');
+
+  /* ★ 字段行判断：字段名 + 边界 */
+  const FIELD_NAMES = [
     '#委托发生地','#被委托人','#联系方式','#委托人','#委托日期','#委托报酬',
     '#人照一致度','#颜值','#身材','#性格',
-    '#上路评分','#中路评分','#情绪价值评分','#综合评分',
-    '委托经过','委托总结'
+    '#上路评分','#中路评分','#情绪价值评分','#综合评分'
   ];
-  const isKnownFieldLine = t => KNOWN_FIELD_PREFIXES.some(p => t.startsWith(p));
+  function isKnownFieldLine(t){
+    for(const name of FIELD_NAMES){
+      if(t === name) return true;
+      if(t.startsWith(name)){
+        const next = t.charAt(name.length);
+        if(/[\s:：]/.test(next)) return true;
+      }
+    }
+    if(/^委托经过(\s*[:：]|$)/.test(t)) return true;
+    if(/^委托总结(\s*[:：]|$)/.test(t)) return true;
+    return false;
+  }
 
+  /* 被委托人特征：兼容同行 / 下一行 / 多行 */
   let tags = '';
   for(let i = 0; i < lines.length; i++){
     const t = lines[i].trim();
@@ -499,16 +501,6 @@ function parseReport(text){
       break;
     }
   }
-
-  const sLook = findLine('#人照一致度');
-  const sFace = findLine('#颜值');
-  const sTop  = findLine('#上路评分');
-  const sMid  = findLine('#中路评分');
-  const sEmo  = findLine('#情绪价值评分');
-  const sAll  = findLine('#综合评分');
-
-  const body = findLine('#身材');
-  const char = findLine('#性格');
 
   /* 委托经过 / 委托总结：兼容同行 */
   const isProcessLine = t => /^委托经过\s*[:：]?/.test(t);
@@ -570,7 +562,6 @@ function parseReport(text){
   return true;
 }
 
-/* ---------- 复制文本到剪贴板（通用） ---------- */
 async function copyTextToClipboard(text){
   try{
     await navigator.clipboard.writeText(text);
@@ -588,28 +579,6 @@ async function copyTextToClipboard(text){
   }
 }
 
-/* ---------- 触发 bot 的 /submit_report 命令 ----------
-   返回 true 表示已通过 sendData 成功发送（app 会自动关闭）
-   返回 false 表示需要走 fallback
-*/
-function triggerSubmitCommand(){
-  if(!tg) return false;
-
-  /* Telegram.WebApp.sendData 只有通过 bot 键盘按钮（web_app 类型）打开的小程序才可用；
-     通过 Menu Button 打开时调用会抛错，此时降级处理 */
-  if(typeof tg.sendData === 'function'){
-    try{
-      tg.sendData('/submit_report');
-      return true;
-    }catch(e){
-      /* 忽略，走下面的 fallback */
-    }
-  }
-  return false;
-}
-
-/* ---------- 按钮事件 ---------- */
-
 $('parseBtn').addEventListener('click', () => {
   parseReport($('pasteInput').value);
 });
@@ -618,7 +587,6 @@ $('clearPasteBtn').addEventListener('click', () => {
   $('pasteInput').value = '';
 });
 
-/* 生成报告 */
 $('genBtn').addEventListener('click', () => {
   if(!validate()) return;
   const p = $('preview');
@@ -630,35 +598,22 @@ $('genBtn').addEventListener('click', () => {
   $('previewField').scrollIntoView({behavior:'smooth', block:'nearest'});
 });
 
-/* 复制 + 触发 /submit_report + 跳转 */
 $('copyAndJumpBtn').addEventListener('click', async () => {
   if(!validate()) return;
   const text = buildReport();
 
-  /* 1. 先复制到剪贴板 */
   await copyTextToClipboard(text);
 
-  /* 2. 在 Telegram 小程序内：尝试向 bot 发送 /submit_report 命令 */
-  if(tg){
-    if(triggerSubmitCommand()){
-      /* sendData 成功：mini app 会自动关闭，回到 bot 对话，用户粘贴即可 */
-      return;
-    }
-
-    /* 兜底：sendData 不可用（如 Menu Button 打开），关闭 app 并提示手动发送 */
-    showToast('已复制 ✓ 回到对话发送 /submit_report 后粘贴即可');
-    setTimeout(() => { try{ tg.close(); }catch(e){} }, 500);
+  if(tg && typeof tg.close === 'function'){
+    showToast('已复制 ✓ 回到对话粘贴即可');
+    setTimeout(() => { try{ tg.close(); }catch(e){} }, 400);
     return;
   }
 
-  /* 3. 普通浏览器：用 deep link 打开 bot，触发 /start submit_report
-        （浏览器无法直接向 bot 发送任意命令，改用 start payload，
-          bot 端识别 submit_report 参数后执行 /submit_report 逻辑） */
   showToast('已复制 ✓ 正在跳转机器人…');
-  window.open(BOT_URL + '?start=submit_report', '_blank');
+  window.open(BOT_URL, '_blank');
 });
 
-/* 清空表单和预览 */
 $('resetBtn').addEventListener('click', () => {
   document.querySelectorAll('input,textarea').forEach(el => {
     el.value = '';
@@ -671,7 +626,6 @@ $('resetBtn').addEventListener('click', () => {
   $('copyAndJumpBtn').style.display = 'none';
 });
 
-/* ---------- Toast ---------- */
 function showToast(msg, isError = false){
   const t = $('toast');
   t.textContent = msg;
@@ -680,7 +634,6 @@ function showToast(msg, isError = false){
   setTimeout(() => t.classList.remove('show'), 1800);
 }
 
-/* ---------- 启动 ---------- */
 initPlaces();
 </script>
 </body>
