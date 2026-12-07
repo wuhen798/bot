@@ -19,7 +19,6 @@
   h1{font-size:20px; text-align:center; margin:8px 0 4px;}
   .tip{text-align:center; color:var(--sub); font-size:13px; margin-bottom:12px;}
 
-  /* 模板切换 */
   .switch{display:flex; gap:8px; justify-content:center; margin-bottom:18px; flex-wrap:wrap;}
   .switch a{
     padding:7px 18px; border-radius:999px; font-size:13px; text-decoration:none;
@@ -29,7 +28,6 @@
   .switch a:hover{color:var(--text); border-color:var(--accent);}
   .switch a.active{background:var(--accent); color:#fff; border-color:var(--accent);}
 
-  /* 粘贴解析区 */
   .paste-box{
     background:var(--card); border:1px solid var(--line);
     border-radius:12px; padding:16px; margin-bottom:20px;
@@ -86,7 +84,6 @@
   }
   .placeholder{color:var(--sub);}
 
-  /* 复制并跳转机器人按钮 */
   #copyAndJumpBtn{
     display:none; width:100%; margin-top:14px; padding:14px;
     border-radius:10px; border:none;
@@ -114,14 +111,12 @@
   <h1>深圳MMK侦探事务所の侦探报告</h1>
   <div class="tip">填写信息 → 点击生成 → 复制到 Telegram</div>
 
-  <!-- 模板切换 -->
   <div class="switch">
     <a href="wsw.html">🚢 委托报告</a>
     <a href="hangxian.html">⛵ 航线报告</a>
     <a href="zhentan.html" class="active">🔍 侦探报告</a>
   </div>
 
-  <!-- 粘贴解析区 -->
   <div class="paste-box">
     <label>📥 粘贴已有侦探报告，自动填充下方表单</label>
     <textarea id="pasteInput" placeholder="把完整的侦探报告粘贴到这里，然后点「解析填充」"></textarea>
@@ -131,10 +126,8 @@
     </div>
   </div>
 
-  <!-- 基本信息 -->
   <fieldset>
     <legend>基本信息</legend>
-
     <label>案件发生地 <span class="req">*</span></label>
     <input id="place" list="placeList" placeholder="请选择或输入案件发生地">
     <datalist id="placeList"></datalist>
@@ -161,10 +154,8 @@
     <input id="contact" placeholder="例如：@bujidaotoutou">
   </fieldset>
 
-  <!-- 评分（一行两列，支持填 X 表示不适用） -->
   <fieldset>
     <legend>评分（填 0-10，或填 X 表示不适用；综合评价 1-10）</legend>
-
     <div class="row">
       <div>
         <label>人照符合度 <span class="req">*</span></label>
@@ -175,7 +166,6 @@
         <input id="s_face" type="text" inputmode="decimal" placeholder="0-10 或 X">
       </div>
     </div>
-
     <div class="row">
       <div>
         <label>上路 <span class="req">*</span></label>
@@ -186,7 +176,6 @@
         <input id="s_mid" type="text" inputmode="decimal" placeholder="0-10 或 X">
       </div>
     </div>
-
     <div class="row">
       <div>
         <label>综合评价 <span class="req">*</span></label>
@@ -196,10 +185,8 @@
     </div>
   </fieldset>
 
-  <!-- 文字描述 -->
   <fieldset>
     <legend>文字描述</legend>
-
     <label>身材 <span class="req">*</span></label>
     <textarea id="body" placeholder="例如：身高165，体型匀称……"></textarea>
 
@@ -207,10 +194,8 @@
     <textarea id="char" placeholder="例如：温柔健谈，主动不冷场……"></textarea>
   </fieldset>
 
-  <!-- 正文 -->
   <fieldset>
     <legend>详细体验</legend>
-
     <label>详细体验 <span class="req">*</span></label>
     <textarea id="experience" placeholder="自由发挥，尽量详细……"></textarea>
   </fieldset>
@@ -220,33 +205,26 @@
     <button id="resetBtn">清空</button>
   </div>
 
-  <!-- 预览 -->
   <fieldset id="previewField">
     <legend>报告预览</legend>
     <div id="preview" class="placeholder">点击「生成报告」后，最终内容会显示在这里。</div>
-
-    <!-- 生成后出现的复制并跳转按钮 -->
     <button id="copyAndJumpBtn">📋 复制并跳转到报告机器人 @lioyd_bannings_bot</button>
   </fieldset>
 </div>
 
 <div class="toast" id="toast">已复制到剪贴板 ✓</div>
 
-<!-- 共用数据文件（与 wsw.html / hangxian.html 同一份 data.js） -->
 <script src="data.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const BOT_URL = 'https://t.me/lioyd_bannings_bot';
 
-/* ---------- 案件发生地 → 店家联系方式 自动填充（配置见 data.js） ---------- */
 const contactAutofill = bindContactAutofill('place');
 
-/* ---------- 固定归档信息 ---------- */
 const ARCHIVE_ZT = `报告审核: @limanman886  @bayesprism 
 侦探事务所: https://t.me/szmmk_7
 侦探事务所卷宗: https://t.me/sz_mmk_jz`;
 
-/* ---------- 初始化案件发生地建议（共用 data.js 的键） ---------- */
 function initPlaces(){
   const list = $('placeList');
   Object.keys(REPORT_DATA).forEach(p => {
@@ -256,7 +234,6 @@ function initPlaces(){
   });
 }
 
-/* ---------- 案件发生地输入 → 刷新嫌疑人姓名建议（共用 data.js 的值） ---------- */
 $('place').addEventListener('input', () => {
   const place = $('place').value.trim();
   const targetList = $('targetList');
@@ -270,7 +247,6 @@ $('place').addEventListener('input', () => {
   });
 });
 
-/* ---------- 评分小写 x 自动转大写 X ---------- */
 document.querySelectorAll('input[inputmode="decimal"]').forEach(el => {
   el.addEventListener('blur', () => {
     if(el.value.trim().toUpperCase() === 'X'){
@@ -279,7 +255,6 @@ document.querySelectorAll('input[inputmode="decimal"]').forEach(el => {
   });
 });
 
-/* ---------- 必填校验表 ---------- */
 const REQUIRED = [
   { id:'place',      name:'案件发生地' },
   { id:'target',     name:'嫌疑人姓名' },
@@ -324,22 +299,19 @@ function validate(){
   return true;
 }
 
-/* ---------- 解析前：去掉每行前导空白 ---------- */
 function normalizePaste(text){
   return text.split(/\r?\n/)
     .map(l => l.replace(/^[ \t]+/, ''))
     .join('\n');
 }
 
-/* ---------- 生成后：每个非空行前加 4 个空格（首行也加），空行保持为空 ---------- */
-function indentReport(text){
+function indentContent(text){
   return text.split('\n').map(line => {
     const t = line.replace(/^[ \t]+/, '');
     return t === '' ? '' : '    ' + t;
   }).join('\n');
 }
 
-/* ---------- 生成报告 ---------- */
 function buildReport(){
   const place      = $('place').value.trim();
   const target     = $('target').value.trim();
@@ -375,15 +347,14 @@ function buildReport(){
   out += `#上路 ${fmtScore(sTop)}\n`;
   out += `#中路 ${fmtScore(sMid)}\n`;
   out += `#综合评价 ${fmtScore(sAll)}\n`;
-  out += `#详细体验 \n${experience}\n\n`;
+  out += `#详细体验 \n${indentContent(experience)}\n\n`;
   out += `#名侦探🕵️ ${detective}\n`;
   out += `#店家联系方式: ${contact}\n\n`;
   out += ARCHIVE_ZT;
 
-  return indentReport(out);
+  return out;
 }
 
-/* ---------- 剥离原文中已有的「归档信息」块，避免重复 ---------- */
 function stripArchiveBlock(text){
   const lines = text.split(/\r?\n/);
   const out = [];
@@ -392,14 +363,12 @@ function stripArchiveBlock(text){
   for(const line of lines){
     const t = line.trim();
 
-    // 归档块起点：报告审核 / 侦探事务所 / 侦探事务所卷宗（带冒号）
     if(/^(报告审核|侦探事务所卷宗|侦探事务所)\s*[:：]/.test(t)){
       skipping = true;
       continue;
     }
 
     if(skipping){
-      // 归档块结束：遇到下一份报告的开头
       if(/^#案件发生地/.test(t) || /^深圳MMK/.test(t)){
         skipping = false;
       }else{
@@ -412,17 +381,14 @@ function stripArchiveBlock(text){
   return out.join('\n');
 }
 
-/* ---------- 解析粘贴的报告，回填表单 ---------- */
 function parseReport(text){
   if(!text || !text.trim()){
     showToast('❌ 粘贴内容为空', true);
     return false;
   }
 
-  // ★ 去前导空白
   text = normalizePaste(text);
 
-  // ★ 先剥离归档块，再做解析（防止 experience 吞入归档，导致生成时重复）
   const cleaned = stripArchiveBlock(text);
   if(!cleaned.trim()){
     showToast('❌ 未识别到有效报告内容', true);
@@ -439,11 +405,9 @@ function parseReport(text){
     return '';
   }
 
-  /* 案件发生地：#案件发生地 #xxx */
   let place = findLine('#案件发生地');
   place = place.replace(/^#/, '').trim();
 
-  /* 嫌疑人姓名：#嫌疑人姓名 #xxx */
   let target = findLine('#嫌疑人姓名');
   target = target.replace(/^#/, '').trim();
 
@@ -458,8 +422,9 @@ function parseReport(text){
   const body = findLine('#身材');
   const char = findLine('#性格');
 
-  /* 名侦探：优先识别新标签 #名侦探🕵️，兼容旧标签 #侦探名🕵️ / #侦探名 */
+  /* 名侦探：兼容 emoji 差异 */
   const detective = findLine('#名侦探🕵️').replace(/^🕵️\s*/, '').trim()
+                 || findLine('#名侦探').replace(/^🕵️?\s*/, '').trim()
                  || findLine('#侦探名🕵️').replace(/^🕵️\s*/, '').trim()
                  || findLine('#侦探名').replace(/^🕵️\s*/, '').trim();
 
@@ -467,26 +432,30 @@ function parseReport(text){
                  || findLine('#店家联系方式：').trim()
                  || findLine('#店家联系方式').trim();
 
-  /* 详细体验：#详细体验 到 #名侦探 / #侦探名 / #店家联系方式 / 归档 之间 */
+  /* 详细体验：兼容同行 + 多行 */
   let experience = '';
   const eIdx = T.findIndex(t => t.startsWith('#详细体验'));
   if(eIdx !== -1){
+    const sameLine = T[eIdx].slice('#详细体验'.length).trim();
     let end = T.length;
     for(let i = eIdx + 1; i < T.length; i++){
       if(T[i].startsWith('#名侦探') ||
          T[i].startsWith('#侦探名') ||
          T[i].startsWith('#店家联系方式') ||
-         /^(报告审核|侦探事务所)\s*[:：]/.test(T[i])){   // ★ 兜底：归档行也停止
+         /^(报告审核|侦探事务所)\s*[:：]/.test(T[i])){
         end = i; break;
       }
     }
-    experience = lines.slice(eIdx + 1, end).join('\n').trim();
+    const bodyText = lines.slice(eIdx + 1, end).join('\n').trim();
+    const parts = [];
+    if(sameLine) parts.push(sameLine);
+    if(bodyText) parts.push(bodyText);
+    experience = parts.join('\n').trim();
   }
 
-  /* ---- 回填 ---- */
   if(place){
     $('place').value = place;
-    $('place').dispatchEvent(new Event('input'));  // 触发嫌疑人建议刷新
+    $('place').dispatchEvent(new Event('input'));
   }
   if(target){
     $('target').value = target;
@@ -505,7 +474,6 @@ function parseReport(text){
   $('s_mid').value   = sMid;
   $('s_all').value   = sAll;
 
-  // 统一 X 为大写
   ['s_match','s_face','s_top','s_mid','s_all'].forEach(id => {
     const v = $(id).value.trim();
     if(v.toUpperCase() === 'X') $(id).value = 'X';
@@ -515,13 +483,12 @@ function parseReport(text){
   $('char').value       = char;
   $('experience').value = experience;
 
-  contactAutofill.reset();   // 解析后恢复「地点 → 联系方式」自动跟随
+  contactAutofill.reset();
 
   showToast('✅ 已解析并填充表单');
   return true;
 }
 
-/* ---------- 复制到剪贴板（通用） ---------- */
 async function copyTextToClipboard(text){
   try{
     await navigator.clipboard.writeText(text);
@@ -539,8 +506,6 @@ async function copyTextToClipboard(text){
   }
 }
 
-/* ---------- 按钮事件 ---------- */
-
 $('parseBtn').addEventListener('click', () => {
   parseReport($('pasteInput').value);
 });
@@ -549,7 +514,6 @@ $('clearPasteBtn').addEventListener('click', () => {
   $('pasteInput').value = '';
 });
 
-/* 生成报告 */
 $('genBtn').addEventListener('click', () => {
   if(!validate()) return;
   const p = $('preview');
@@ -561,7 +525,6 @@ $('genBtn').addEventListener('click', () => {
   $('previewField').scrollIntoView({behavior:'smooth', block:'nearest'});
 });
 
-/* 复制并跳转到报告机器人 */
 $('copyAndJumpBtn').addEventListener('click', async () => {
   if(!validate()) return;
   const text = buildReport();
@@ -572,7 +535,6 @@ $('copyAndJumpBtn').addEventListener('click', async () => {
   window.open(BOT_URL, '_blank');
 });
 
-/* 清空表单和预览 */
 $('resetBtn').addEventListener('click', () => {
   document.querySelectorAll('input,textarea').forEach(el => {
     if(el.disabled) return;
@@ -586,7 +548,6 @@ $('resetBtn').addEventListener('click', () => {
   $('copyAndJumpBtn').style.display = 'none';
 });
 
-/* ---------- Toast ---------- */
 function showToast(msg, isError = false){
   const t = $('toast');
   t.textContent = msg;
@@ -595,7 +556,6 @@ function showToast(msg, isError = false){
   setTimeout(() => t.classList.remove('show'), 1800);
 }
 
-/* ---------- 启动 ---------- */
 initPlaces();
 </script>
 </body>
