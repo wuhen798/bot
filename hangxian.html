@@ -188,7 +188,7 @@
   <fieldset>
     <legend>航海员特点</legend>
 
-    <label>标签（空格或逗号分隔，自动加 #） <span class="req">*</span></label>
+    <label>标签（空格、逗号或 / 分隔，自动加 #） <span class="req">*</span></label>
     <input id="tags" placeholder="御姐 腿玩年 大蟒蛇 颜值高 M 水滴胸">
 
     <label>优点 <span class="req">*</span></label>
@@ -301,11 +301,12 @@ function ensureHash(v){
   return v.startsWith('#') ? v : '#' + v;
 }
 
-/* ---------- 标签规范化：确保每个标签都以 # 开头 ---------- */
+/* ---------- 标签规范化：确保每个标签都以 # 开头 ----------
+   ★ 修复：支持 / ／ 作为分隔符（如「爱笑/身材匀称」→「#爱笑 #身材匀称」） */
 function normalizeTags(raw){
   if(!raw) return '';
   const s = raw.replace(/#\s+/g, '#');
-  return s.split(/[\s,，]+/)
+  return s.split(/[\s,，\/／]+/)
     .filter(Boolean)
     .filter(t => t !== '#')
     .map(t => t.startsWith('#') ? t : '#' + t)
@@ -324,7 +325,7 @@ function initRoutes(){
 
 /* ---------- 航线输入 → 刷新航海员建议（对应被委托人） ---------- */
 $('route').addEventListener('input', () => {
-  const route = $('route').value.trim();
+  const route = $('route').value.trim().replace(/^#/, '');
   const sailorList = $('sailorList');
   sailorList.innerHTML = '';
 
@@ -625,17 +626,23 @@ function parseReport(text){
   const crowd   = after('适合人群');
   const times   = after('返航次数');
 
-  /* 航海员特点：兼容同行 / 多行 */
+  /* 航海员特点：兼容同行 / 多行
+     ★ 修复：停止条件覆盖所有评分字段 / 正文标题 / 评分说明行，
+       避免把「颜值：7.5」等评分行当成标签吞进来。
+     ★ 用「字段名 + 冒号 / 行尾」做边界，避免把「颜值高」这类标签误判为字段。 */
   let tags = '';
   const tagIdx = T.findIndex(t => t.startsWith('航海员特点'));
   if(tagIdx !== -1){
     const arr = [];
     const sameLine = T[tagIdx].replace(/^航海员特点\s*[:：]?/, '').trim();
     if(sameLine) arr.push(sameLine);
+
+    const stopRe = /^(优点|缺点|评分|颜值|态度|上路|中路|综合评分)(\s*[:：]|\s*$)|^(航海历程|店内环境)|^[（(]/;
+
     for(let j = tagIdx + 1; j < T.length; j++){
       const v = T[j];
       if(!v) continue;
-      if(v.startsWith('优点') || v.startsWith('缺点') || v.startsWith('评分')) break;
+      if(stopRe.test(v)) break;
       arr.push(v);
     }
     tags = arr.join(' ');

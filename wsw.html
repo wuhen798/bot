@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -241,6 +240,30 @@ if(tg){
 }
 
 const contactAutofill = bindContactAutofill('place');
+
+/* ---------- 打开机器人链接 ---------- */
+function openBot(url){
+  /* Telegram 小程序内：用官方 API 打开 t.me 链接（tg.close 只会关闭小程序，不会跳 bot） */
+  if(tg){
+    try{
+      if(typeof tg.openTelegramLink === 'function'){
+        tg.openTelegramLink(url);
+        return true;
+      }
+      if(typeof tg.openLink === 'function'){
+        tg.openLink(url);
+        return true;
+      }
+    }catch(e){}
+  }
+  /* 普通浏览器：同步打开，避免被弹窗拦截 */
+  const win = window.open(url, '_blank');
+  if(!win){
+    /* 被拦截时兜底 */
+    try{ location.href = url; }catch(e){}
+  }
+  return true;
+}
 
 function initPlaces(){
   const list = $('placeList');
@@ -598,20 +621,20 @@ $('genBtn').addEventListener('click', () => {
   $('previewField').scrollIntoView({behavior:'smooth', block:'nearest'});
 });
 
+/* ★ 修复：先同步发起复制 + 同步打开机器人（均在用户手势内），再 await 复制结果 */
 $('copyAndJumpBtn').addEventListener('click', async () => {
   if(!validate()) return;
   const text = buildReport();
 
-  await copyTextToClipboard(text);
+  /* 1. 在用户手势内同步发起复制 */
+  const copyPromise = copyTextToClipboard(text);
 
-  if(tg && typeof tg.close === 'function'){
-    showToast('已复制 ✓ 回到对话粘贴即可');
-    setTimeout(() => { try{ tg.close(); }catch(e){} }, 400);
-    return;
-  }
+  /* 2. 在用户手势内同步打开机器人（避免被弹窗拦截） */
+  openBot(BOT_URL);
 
-  showToast('已复制 ✓ 正在跳转机器人…');
-  window.open(BOT_URL, '_blank');
+  /* 3. 等待复制完成并提示 */
+  await copyPromise;
+  showToast('已复制 ✓ 已打开机器人，请粘贴发送');
 });
 
 $('resetBtn').addEventListener('click', () => {
